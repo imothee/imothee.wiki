@@ -52,7 +52,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> Rocket.toml
+cat <<EOT > Rocket.toml
 [default]
 template_dir = "templates"
 
@@ -65,7 +65,7 @@ EOT
 ### Diesel
 
 ```
-cat <<EOT >> .env
+cat <<EOT > .env
 DATABASE_URL=postgres://localhost/$SCAFFOLD_PROJECT
 ROCKET_DATABASES='{pg={url="postgres://localhost/$SCAFFOLD_PROJECT"}}'
 EOT
@@ -76,7 +76,7 @@ EOT
 ### Rocket
 
 ```
-cat <<EOT >> db.rs
+cat <<EOT > db.rs
 use rocket_sync_db_pools::{database, diesel};
 
 #[database("pg")]
@@ -86,7 +86,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> main.rs
+cat <<EOT > main.rs
 #[macro_use]
 extern crate rocket;
 
@@ -120,7 +120,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> routes.rs
+cat <<EOT > routes.rs
 use rocket::serde::Serialize;
 use rocket_dyn_templates::Template;
 
@@ -141,7 +141,7 @@ EOT
 `mkdir middleware graphql`
 
 ```
-cat <<EOT >> middleware/mod.rs
+cat <<EOT > middleware/mod.rs
 use rocket_dyn_templates::tera::{from_value, to_value, Error, Result, Value};
 use std::collections::HashMap;
 
@@ -181,7 +181,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> graphql/mod.rs
+cat <<EOT > graphql/mod.rs
 pub mod routes;
 pub mod schema;
 
@@ -189,7 +189,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> graphql/routes.rs
+cat <<EOT > graphql/routes.rs
 use crate::db;
 use crate::graphql::schema::{Context, Schema};
 use rocket::{response::content, Rocket, State};
@@ -223,7 +223,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> graphql/schema.rs
+cat <<EOT > graphql/schema.rs
 use juniper::{
     graphql_object, EmptyMutation, EmptySubscription, FieldResult, GraphQLEnum, GraphQLInputObject,
     GraphQLObject, ScalarValue,
@@ -297,7 +297,7 @@ Setup the package.json scripts
 ```
 
 ```
-cat <<EOT >> tailwind.config.js
+cat <<EOT > tailwind.config.js
 module.exports = {
   darkMode: false, // or 'media' or 'class'
   theme: {
@@ -325,7 +325,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> webpack.common.js
+cat <<EOT > webpack.common.js
 const path = require('path');
 
 module.exports = {
@@ -347,7 +347,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> webpack.dev.js
+cat <<EOT > webpack.dev.js
 const {merge} = require('webpack-merge');
 const common = require('./webpack.common.js');
 
@@ -407,7 +407,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> webpack.prod.js
+cat <<EOT > webpack.prod.js
 const path = require('path');
 const common = require('./webpack.common.js');
 const webpack = require('webpack');
@@ -488,10 +488,24 @@ module.exports = merge(common, {
 EOT
 ```
 
+```
+cat <<EOT > postcss.config.js
+module.exports = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+    cssnano: {
+      preset: 'default',
+    },
+  },
+};
+EOT
+```
+
 `mkdir -p client/src client/test`
 
 ```
-cat <<EOT >> client/src/app.css
+cat <<EOT > client/src/app.css
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
@@ -500,7 +514,7 @@ EOT
 ```
 
 ```
-cat <<EOT >> client/src/index.tsx
+cat <<EOT > client/src/index.tsx
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import {BrowserRouter as Router, Switch, Route} from 'react-router-dom';
