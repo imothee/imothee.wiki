@@ -273,6 +273,259 @@ pub fn create_schema() -> Schema {
 EOT
 ```
 
+### React Client
+
+`npm init`
+
+`npx gts init`
+
+`npm install react react-dom react-router-dom`
+
+```
+npm install --save-dev @types/jest @types/react @types/react-dom @types/react-router-dom autoprefixer css-loader cssnano file-loader jest mini-css-extract-plugin postcss postcss-import postcss-loader source-map-loader style-loader tailwindcss ts-jest ts-loader webpack webpack-cli webpack-dev-server webpack-merge
+```
+
+`npx ts-jest config:init`
+
+Setup the package.json scripts
+
+```
+"build": "webpack --config webpack.prod.js",
+"start:dev": "webpack serve --config webpack.dev.js",
+"test": "npx jest",
+```
+
+```
+cat <<EOT >> tailwind.config.js
+module.exports = {
+  darkMode: false, // or 'media' or 'class'
+  theme: {
+    extend: {
+      colors: {
+        light: {
+          shade: '#EAEDE5',
+          accent: '#D3A86D',
+        },
+        brand: '#EEA191',
+        dark: {
+          shade: '#7D4F5E',
+          accent: '#B16661',
+        },
+      },
+    },
+  },
+  variants: {
+    extend: {},
+  },
+  plugins: [],
+  purge: ['./src/**/*.ts'],
+};
+EOT
+```
+
+```
+cat <<EOT >> webpack.common.js
+const path = require('path');
+
+module.exports = {
+  entry: {
+    app: './client/src/index.tsx',
+  },
+  plugins: [],
+  resolve: {
+    extensions: ['.ts', '.tsx', '.js', '.jsx'],
+    alias: {
+      '~': path.join(__dirname, 'src'),
+    },
+  },
+  output: {
+    publicPath: '/',
+  },
+};
+EOT
+```
+
+```
+cat <<EOT >> webpack.dev.js
+const {merge} = require('webpack-merge');
+const common = require('./webpack.common.js');
+
+module.exports = merge(common, {
+  mode: 'development',
+  // Enable sourcemaps for debugging webpack's output.
+  devtool: 'source-map',
+
+  devServer: {
+    port: 8080,
+    historyApiFallback: true,
+  },
+
+  module: {
+    rules: [
+      // All files with a '.ts' or '.tsx' extension will be handled by 'ts-loader'.
+      {
+        test: /\.tsx?$/,
+        loader: 'ts-loader',
+        options: {
+          transpileOnly: true,
+          experimentalWatchApi: true,
+        },
+      },
+
+      // All output '.js' files will have any sourcemaps re-processed by 'source-map-loader'.
+      {test: /\.js$/, loader: 'source-map-loader'},
+
+      {
+        test: /\.css$/,
+        use: [
+          'style-loader',
+          {
+            loader: 'css-loader',
+            options: {
+              importLoaders: 1,
+            },
+          },
+          'postcss-loader',
+        ],
+      },
+
+      // File loader
+      {
+        test: /\.(png|jpe?g|gif|webp)$/i,
+        use: [
+          {
+            loader: 'file-loader',
+          },
+        ],
+      },
+    ],
+  },
+});
+
+EOT
+```
+
+```
+cat <<EOT >> webpack.prod.js
+const path = require('path');
+const common = require('./webpack.common.js');
+const webpack = require('webpack');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const {merge} = require('webpack-merge');
+
+module.exports = merge(common, {
+  mode: 'production',
+
+  module: {
+    rules: [
+      // All files with a '.ts' or '.tsx' extension will be handled by 'ts-loader'.
+      {
+        test: /\.tsx?$/,
+        loader: 'ts-loader',
+        options: {
+          transpileOnly: true,
+          experimentalWatchApi: true,
+        },
+      },
+
+      // All output '.js' files will have any sourcemaps re-processed by 'source-map-loader'.
+      {test: /\.js$/, loader: 'source-map-loader'},
+
+      {
+        test: /\.css$/,
+        use: [
+          MiniCssExtractPlugin.loader,
+          {
+            loader: 'css-loader',
+            options: {
+              importLoaders: 1,
+            },
+          },
+          'postcss-loader',
+        ],
+      },
+
+      // File loader
+      {
+        test: /\.(png|jpe?g|gif|webp)$/i,
+        use: [
+          {
+            loader: 'file-loader',
+          },
+        ],
+      },
+    ],
+  },
+
+  plugins: [
+    new MiniCssExtractPlugin({
+      filename: '[name].[hash].css',
+      chunkFilename: '[id].[hash].css',
+    }),
+    new webpack.ids.HashedModuleIdsPlugin(),
+  ],
+
+  optimization: {
+    runtimeChunk: 'single',
+    splitChunks: {
+      cacheGroups: {
+        vendor: {
+          test: /[\/]node_modules[\/]/,
+          name: 'vendors',
+          chunks: 'all',
+        },
+      },
+    },
+  },
+
+  output: {
+    filename: '[name].[contenthash].js',
+    path: path.resolve(__dirname, 'dist'),
+  },
+});
+
+EOT
+```
+
+`mkdir -p client/src client/test`
+
+```
+cat <<EOT >> client/src/app.css
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+EOT
+```
+
+```
+cat <<EOT >> client/src/index.tsx
+import * as React from 'react';
+import * as ReactDOM from 'react-dom';
+import {BrowserRouter as Router, Switch, Route} from 'react-router-dom';
+
+import './app.css';
+
+const App = () => {
+  return (
+    <Router>
+      <Switch>
+        <Route path="/">
+          <div></div>
+        </Route>
+      </Switch>
+    </Router>
+  );
+};
+
+// ReactDOM.render(
+//   <App />,
+//   document.body.appendChild(document.createElement(''))
+// );
+
+EOT
+```
+
 ### Procfile
 
 ```
