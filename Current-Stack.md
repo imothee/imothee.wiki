@@ -108,7 +108,7 @@ fn rocket() -> _ {
     .mount(
       "/",
       routes![
-        routes::pages::index,
+        routes::index,
         graphql::routes::graphiql,
         graphql::routes::get_graphql_handler,
         graphql::routes::post_graphql_handler
@@ -143,6 +143,7 @@ EOT
 ```
 cat <<EOT >> middleware/mod.rs
 use rocket_dyn_templates::tera::{from_value, to_value, Error, Result, Value};
+use std::collections::HashMap;
 
 // Asset handler
 pub fn assets(args: &HashMap<String, Value>) -> Result<Value> {
