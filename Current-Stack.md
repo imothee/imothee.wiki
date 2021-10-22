@@ -283,7 +283,7 @@ EOT
 `npm install react react-dom react-router-dom`
 
 ```
-npm install --save-dev @types/jest @types/react @types/react-dom @types/react-router-dom autoprefixer css-loader cssnano file-loader jest mini-css-extract-plugin postcss postcss-import postcss-loader source-map-loader style-loader tailwindcss ts-jest ts-loader webpack webpack-cli webpack-dev-server webpack-merge
+npm install --save-dev @types/jest @types/react @types/react-dom @types/react-router-dom autoprefixer css-loader cssnano file-loader jest mini-css-extract-plugin postcss postcss-import postcss-loader source-map-loader style-loader tailwindcss ts-jest ts-loader webpack webpack-cli webpack-dev-server webpack-merge fork-ts-checker-webpack-plugin
 ```
 
 `npx ts-jest config:init`
@@ -350,6 +350,7 @@ EOT
 cat <<EOT > webpack.dev.js
 const {merge} = require('webpack-merge');
 const common = require('./webpack.common.js');
+const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
 module.exports = merge(common, {
   mode: 'development',
